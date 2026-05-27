@@ -1,0 +1,478 @@
+{
+	"info": {
+		"_postman_id": "snapurl-api-collection",
+		"name": "SnapURL API",
+		"description": "Complete API collection for SnapURL - Scalable URL Shortener\n\nFeatures:\n- URL Shortening with Base62 encoding\n- Custom aliases\n- URL expiration\n- Tagging system\n- Rate limiting (100 req/min for shorten, 1000 req/min for redirects)\n- Redis caching\n\nBase URL: http://localhost:8082",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Create Short URL",
+			"item": [
+				{
+					"name": "Basic Short URL",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.github.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Create a short URL with auto-generated Base62 code (e.g., 0001, 0002)"
+					},
+					"response": []
+				},
+				{
+					"name": "Short URL with Custom Alias",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.github.com\",\n  \"customAlias\": \"github\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Create a short URL with custom alias (4-10 alphanumeric characters)"
+					},
+					"response": []
+				},
+				{
+					"name": "Short URL with Expiry",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.stackoverflow.com\",\n  \"expiryDays\": 7\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Create a short URL that expires after 7 days"
+					},
+					"response": []
+				},
+				{
+					"name": "Short URL with Tags",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.medium.com\",\n  \"tags\": \"blog,tech,articles\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Create a short URL with comma-separated tags for categorization"
+					},
+					"response": []
+				},
+				{
+					"name": "Short URL with All Options",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.youtube.com\",\n  \"customAlias\": \"youtube\",\n  \"expiryDays\": 30,\n  \"tags\": \"video,social,entertainment\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Create a short URL with custom alias, expiry, and tags"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for creating short URLs with various options"
+		},
+		{
+			"name": "URL Redirect",
+			"item": [
+				{
+					"name": "Redirect to Long URL",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/0001",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"0001"
+							]
+						},
+						"description": "Redirect to the original long URL using short code. Returns HTTP 302 redirect.\n\nReplace '0001' with your actual short code."
+					},
+					"response": []
+				},
+				{
+					"name": "Redirect via Custom Alias",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/github",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"github"
+							]
+						},
+						"description": "Redirect using custom alias. Returns HTTP 302 redirect.\n\nReplace 'github' with your custom alias."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for redirecting short URLs to original URLs"
+		},
+		{
+			"name": "URL Lookup",
+			"item": [
+				{
+					"name": "Find URL by Custom Alias",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/urls/alias/github",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"urls",
+								"alias",
+								"github"
+							]
+						},
+						"description": "Get complete URL details by custom alias including click count, creation date, tags, etc.\n\nReplace 'github' with your custom alias."
+					},
+					"response": []
+				},
+				{
+					"name": "Find URLs by Tag",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/urls/tag/social",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"urls",
+								"tag",
+								"social"
+							]
+						},
+						"description": "Search and retrieve all URLs tagged with a specific tag.\n\nReplace 'social' with your tag name."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for looking up URL information without redirecting"
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Application Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/actuator/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						},
+						"description": "Check application health status including database and Redis connectivity"
+					},
+					"response": []
+				},
+				{
+					"name": "Application Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/actuator/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"actuator",
+								"info"
+							]
+						},
+						"description": "Get application information"
+					},
+					"response": []
+				}
+			],
+			"description": "Spring Boot Actuator endpoints for monitoring"
+		},
+		{
+			"name": "Rate Limiting Tests",
+			"item": [
+				{
+					"name": "Test Rate Limit - Shorten (100/min)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Test rate limiting for shorten endpoint (100 requests per minute per IP).\n\nUse Postman Runner to send 105 requests rapidly and see 429 errors."
+					},
+					"response": []
+				},
+				{
+					"name": "Test Rate Limit - Redirect (1000/min)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/0001",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"0001"
+							]
+						},
+						"description": "Test rate limiting for redirect endpoint (1000 requests per minute per IP).\n\nUse Postman Runner to send 1005 requests rapidly and see 429 errors."
+					},
+					"response": []
+				}
+			],
+			"description": "Requests to test rate limiting behavior"
+		},
+		{
+			"name": "Error Scenarios",
+			"item": [
+				{
+					"name": "Invalid URL Format",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"not-a-valid-url\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Test validation error for invalid URL format. Should return 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Custom Alias Too Short",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.example.com\",\n  \"customAlias\": \"abc\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Test validation error for custom alias less than 4 characters. Should return 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Custom Alias Already Taken",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"longUrl\": \"https://www.example.com\",\n  \"customAlias\": \"github\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/shorten",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"shorten"
+							]
+						},
+						"description": "Test error when custom alias already exists. Should return 400 Bad Request (assuming 'github' alias exists)."
+					},
+					"response": []
+				},
+				{
+					"name": "Short Code Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/9999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"9999"
+							]
+						},
+						"description": "Test error when short code doesn't exist. Should return 404 Not Found."
+					},
+					"response": []
+				},
+				{
+					"name": "Custom Alias Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/urls/alias/nonexistent",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"urls",
+								"alias",
+								"nonexistent"
+							]
+						},
+						"description": "Test error when custom alias doesn't exist. Should return 404 Not Found."
+					},
+					"response": []
+				}
+			],
+			"description": "Test various error scenarios and validation"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8082",
+			"type": "string"
+		}
+	]
+}
